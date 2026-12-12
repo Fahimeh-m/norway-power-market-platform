@@ -1,4 +1,5 @@
 import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -6,6 +7,20 @@ import requests
 
 AREAS = ["NO1", "NO2", "NO3", "NO4", "NO5"]
 RAW_FOLDER = Path("data/raw/consumption")
+
+
+def get_json_with_retry(url, attempts=3, wait=10):
+    for attempt in range(1, attempts + 1):
+        try:
+            response = requests.get(url, timeout=30)
+            response.raise_for_status()
+            return response, response.json()
+        except (requests.RequestException, ValueError) as error:
+            if attempt == attempts:
+                raise
+            print(f"Attempt {attempt} failed: {error}. Retrying in {wait} s")
+            time.sleep(wait)
+            wait *= 2
 
 
 def fetch_day(day):
@@ -16,11 +31,10 @@ def fetch_day(day):
 
     next_day = date.fromisoformat(day) + timedelta(days=1)
     url = f"https://api.elhub.no/energy-data/v0/price-areas?dataset=CONSUMPTION_PER_GROUP_MBA_HOUR&startDate={day}&endDate={next_day}"
-    response = requests.get(url, timeout=30)
-    response.raise_for_status()
+    response, data = get_json_with_retry(url)
 
     counts = {}
-    for area in response.json()["data"]:
+    for area in data["data"]:
         counts[area["id"]] = len(area["attributes"]["consumptionPerGroupMbaHour"])
 
     if all(counts.get(area, 0) == 0 for area in AREAS):
