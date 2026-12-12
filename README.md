@@ -27,8 +27,8 @@ An end-to-end data pipeline for hourly electricity prices, consumption and weath
 - The Databricks client secret lives in the Databricks secret store, not in the notebooks. The first SAS token was deleted and the storage key it was signed with was rotated.
 
 **Reliability**
-- Elhub publishes consumption late, so the script checks the last seven days and fetches every missing day.
-- Weather requests retry after 10 and 20 seconds. After the third failure the run still fails, so a real problem still sends an email.
+- Every request to the three APIs has a 30-second timeout and retries after 10 and 20 seconds. After the third failure the run still fails, so a real problem still sends an email.
+- Missed days are fetched later. The consumption script checks the last seven days, because Elhub publishes late, and the price script checks the last 14 days.
 - The weather step runs even if an earlier step fails, because a forecast that is not saved today cannot be fetched later.
 - Each test file also checks that it finds at least one file, so a wrong path turns the tests red instead of passing on an empty folder.
 
