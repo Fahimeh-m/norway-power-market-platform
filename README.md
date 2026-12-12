@@ -1,6 +1,6 @@
 # Norway power market platform
 
-An end-to-end data pipeline for hourly electricity prices, consumption and weather in Norway's five price areas (NO1 to NO5). GitHub Actions collects open data twice a day, Databricks models it in bronze, silver and gold layers, and Power BI reports on it.
+An end-to-end data pipeline for hourly electricity prices, consumption and weather in Norway's five price areas (NO1 to NO5). GitHub Actions collects open data every three hours, Databricks models it in bronze, silver and gold layers, and Power BI reports on it.
 
 ## Results
 
@@ -14,7 +14,7 @@ An end-to-end data pipeline for hourly electricity prices, consumption and weath
 
 ## Architecture
 
-1. **Ingestion:** three Python scripts fetch prices, consumption and weather forecasts. A scheduled GitHub Actions workflow runs them twice a day and commits the raw files to `data/raw/prices`, `data/raw/consumption` and `data/raw/weather`.
+1. **Ingestion:** three Python scripts fetch prices, consumption and weather forecasts. A scheduled GitHub Actions workflow runs them every three hours and commits the raw files to `data/raw/prices`, `data/raw/consumption` and `data/raw/weather`.
 2. **Storage:** until 2 November 2026 the workflow also uploaded every file to Azure Data Lake Storage Gen2. The Azure setup is documented with screenshots in [docs/azure](docs/azure/README.md).
 3. **Modelling in Databricks:** bronze tables keep the raw data unchanged, with the source file and load time added. Silver tables convert all times to UTC and remove duplicates. `gold_hourly` joins price, total consumption, the weather forecast and yesterday's price.
 4. **Reporting:** a Power BI Desktop star schema (`fact_hourly`, `dim_area`, `dim_date`) with DAX measures for average price, price volatility, total consumption and baseline error.
