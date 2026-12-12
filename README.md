@@ -5,7 +5,7 @@ An end-to-end data pipeline for hourly electricity prices, consumption and weath
 ## Results
 
 - The daily run has collected data automatically since 6 October 2026, and ran 19 full days in a row without any manual help (14 October to 1 November).
-- 385 raw files by 10 November: 185 price, 35 consumption and 165 weather files.
+- 732 raw files by 12 December: 345 price, 67 consumption and 320 weather files. Price and consumption have no missing days. Only the weather forecast for 1 December is missing, because no run happened that day.
 - 12 data-quality tests run on every push and in every daily run.
 - `gold_hourly` in Databricks: 2,515 rows, one per price area and hour, from 10 to 30 October.
 - Baseline forecast (yesterday's price for the same hour), mean absolute error from 10 to 30 October, in NOK per kWh: NO1 0.261, NO2 0.305, NO3 0.245, NO4 0.033, NO5 0.238.
